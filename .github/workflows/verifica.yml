@@ -1,0 +1,23 @@
+name: Verifica patinoar
+on:
+  schedule:
+    - cron: "3-59/5 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: patinoar
+jobs:
+  verifica:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 patinoar.py
+        env:
+          CANAL: ${{ secrets.CANAL }}
+          O_DATA: "1"
+      - name: Salveaza memoria
+        run: |
+          git config user.name "bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add sesiuni_vazute.json
+          git diff --cached --quiet || (git commit -m "sesiuni noi" && git push)
